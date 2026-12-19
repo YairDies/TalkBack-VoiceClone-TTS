@@ -42,7 +42,12 @@ desktop.ini
 .venv/
 .vscode/
 
-# Large Audio8-TTS LiteRT model assets (download with scripts/fetch-audio8-assets.*)
+# Model weights (downloaded on demand by the app; never committed)
+models/
 tts-engine/src/main/assets/audio8/*.tflite
 tts-engine/src/main/assets/audio8/tokenizer.json
 tts-engine/src/main/assets/audio8/*.part
+tts-engine/src/main/assets/audio8/*.optimized.onnx
+*.tflite
+*.onnx
+*.data

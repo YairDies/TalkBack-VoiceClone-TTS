@@ -10,12 +10,12 @@ android {
         applicationId = "com.talkbackvoiceclone.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            // Audio8-TTS LiteRT assets and the model are arm64-only.
+            // ONNX Runtime and LiteRT inference are arm64-only in this project.
             abiFilters += setOf("arm64-v8a")
         }
     }
@@ -40,7 +40,7 @@ android {
     }
 
     packaging {
-        // The GPU accelerator is dlopen'ed by path, so the LiteRT .so files must be extracted.
+        // The LiteRT GPU accelerator is dlopen'ed by path, so its .so files must be extracted.
         jniLibs {
             useLegacyPackaging = true
         }
@@ -49,6 +49,11 @@ android {
 
 dependencies {
     implementation(project(":tts-engine"))
+
+    // Long-running model downloads with a foreground notification.
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

@@ -12,7 +12,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import com.talkbackvoiceclone.app.databinding.ActivityVoiceRecordingBinding
-import com.talkbackvoiceclone.tts.ModelStore
 import com.talkbackvoiceclone.tts.VoiceProfileRegistrar
 import com.talkbackvoiceclone.tts.VoiceProfileStore
 import com.talkbackvoiceclone.tts.audio8.Audio8Engine
@@ -114,11 +113,6 @@ class VoiceRecordingActivity : Activity() {
     private fun startRecording() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             binding.recordStatus.setText(R.string.mic_denied)
-            return
-        }
-        val assetNames = assets.list(ModelStore.ASSET_DIR)?.toSet().orEmpty()
-        if (Audio8Engine.ENCODER !in assetNames) {
-            binding.recordStatus.setText(R.string.encoder_missing)
             return
         }
         keepRecording = true
@@ -236,12 +230,9 @@ class VoiceRecordingActivity : Activity() {
                     binding.savedVoiceInfo.visibility = View.VISIBLE
                     binding.savedVoiceInfo.setText(R.string.voice_saved_info)
                     binding.deleteVoiceButton.visibility = View.VISIBLE
-                    binding.recordStatus.text = resources.getQuantityString(
-                        R.plurals.voice_saved_frames,
-                        result.frames,
+                    binding.recordStatus.text = getString(
+                        R.string.voice_saved_seconds,
                         result.keptSeconds,
-                        result.frames,
-                        result.createMs + result.encodeMs + result.closeMs,
                     )
                     Toast.makeText(this, R.string.voice_saved_toast, Toast.LENGTH_LONG).show()
                 } else {

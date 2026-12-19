@@ -5,14 +5,19 @@
 
     <string name="engine_status_heading">Estado del motor</string>
     <string name="engine_status_checking">Comprobando el manifiesto combinado…</string>
-    <string name="engine_status_registered">Servicio TTS registrado. La primera síntesis carga el modelo local (unos 2 GB de RAM).</string>
+    <string name="engine_status_registered">Servicio TTS registrado. Descarga un modelo en Gestión de modelos antes de probar.</string>
     <string name="engine_status_missing">No se encontró el servicio TTS. Recompila la app y revisa el manifiesto combinado.</string>
     <string name="voice_status_heading">Voz activa</string>
-    <string name="voice_status_none">No hay perfiles de voz. Graba tu voz o restaura las voces de ejemplo.</string>
-    <string name="voice_status_user">Voz clonada lista: «Mi Voz Clonada». TalkBack la preferirá.</string>
+    <string name="voice_status_none">No hay perfiles de voz. Graba tu voz o descarga un modelo.</string>
+    <string name="voice_status_user">Voz clonada lista: «Mi Voz Clonada (MOSS)». TalkBack la preferirá.</string>
     <string name="voice_status_bundled">Aún no hay voz grabada. Se usarán las voces de ejemplo hasta que grabes la tuya.</string>
-    <string name="engine_status_note">Audio8-TTS-Realistic funciona totalmente sin conexión con LiteRT. La primera síntesis copia unos 1,6 GB desde el APK y carga el modelo; puede tardar varios segundos y usar unos 2 GB de RAM.</string>
+    <string name="voice_status_builtin_moss">Aún no hay voz grabada. MOSS usará su voz integrada hasta que grabes la tuya.</string>
+    <string name="backend_status">Motor: %1$s · %2$s</string>
+    <string name="model_ready">modelo descargado</string>
+    <string name="model_not_downloaded">modelo no descargado: usa Gestión de modelos</string>
+    <string name="engine_status_note">Los pesos no se incluyen en el APK. Descarga MOSS-TTS-Nano INT8 (~275 MB con su códec) o Audio8-TTS (~1,5 GB) en Gestión de modelos. El backend se elige según el SoC del dispositivo; Snapdragon 870 usa MOSS por defecto.</string>
 
+    <string name="manage_models">Gestionar modelos</string>
     <string name="record_voice">Grabar mi voz (10 s)</string>
     <string name="record_voice_again">Grabar de nuevo (10 s)</string>
     <string name="test_voice">Probar el motor TTS</string>
@@ -20,11 +25,12 @@
     <string name="view_project">Ver el proyecto en GitHub</string>
 
     <string name="getting_started_heading">Cómo activarlo</string>
-    <string name="getting_started_steps">1. Graba tu voz leyendo la frase guía.\n2. Abre los ajustes de texto a voz de Android y elige TalkBack VoiceClone TTS.\n3. Selecciona «Mi Voz Clonada» como voz (se prefiere automáticamente).\n4. Activa el motor para TalkBack.</string>
+    <string name="getting_started_steps">1. Abre Gestionar modelos y descarga el modelo recomendado.\n2. Graba tu voz leyendo la frase guía.\n3. Abre los ajustes de texto a voz de Android y elige TalkBack VoiceClone TTS.\n4. Selecciona «Mi Voz Clonada (MOSS)» (se prefiere automáticamente).\n5. Activa el motor para TalkBack.</string>
 
     <string name="test_voice_busy">Ya hay una prueba en curso.</string>
+    <string name="test_voice_need_model">Descarga primero el modelo recomendado.</string>
     <string name="test_voice_starting">Sintetizando con TalkBack VoiceClone TTS…</string>
-    <string name="test_voice_init_failed">No se pudo iniciar el motor TTS. Revisa logcat y que los modelos estén instalados.</string>
+    <string name="test_voice_init_failed">No se pudo iniciar el motor TTS. Revisa logcat y que el modelo recomendado esté descargado.</string>
     <string name="test_voice_done">Prueba completada. Revisa TTFA y RTF en logcat.</string>
     <string name="test_voice_failed">La síntesis de prueba falló. Revisa logcat (VoiceCloneTts).</string>
     <string name="test_phrase">Esta es una prueba del motor de voz clonada.</string>
@@ -44,24 +50,54 @@
     <string name="record_cancel">Cancelar grabación</string>
     <string name="record_cancelling">Cancelando…</string>
     <string name="record_processing">Deteniendo la grabación…</string>
-    <string name="record_registering">Procesando la voz. La primera vez se copia el codificador (419 MB) y puede tardar.</string>
+    <string name="record_registering">Procesando la voz…</string>
     <string name="record_failed">No se pudo grabar o procesar la voz: %1$s</string>
     <string name="record_cancelled">Grabación cancelada.</string>
-    <string name="mic_denied">Permiso de micrófono denegado. Las voces de ejemplo siguen funcionando, pero no puedes grabar la tuya.</string>
-    <string name="encoder_missing">Falta el codificador de voz en los assets del APK. Ejecuta scripts/fetch-audio8-assets y recompila.</string>
-    <plurals name="voice_saved_frames">
-        <item quantity="one">Voz guardada: %1$.1f s de audio, %2$d frame (encoder %3$.0f ms).</item>
-        <item quantity="many">Voz guardada: %1$.1f s de audio, %2$d frames (encoder %3$.0f ms).</item>
-        <item quantity="other">Voz guardada: %1$.1f s de audio, %2$d frames (encoder %3$.0f ms).</item>
-    </plurals>
+    <string name="mic_denied">Permiso de micrófono denegado. La voz integrada sigue funcionando, pero no puedes grabar la tuya.</string>
+    <string name="voice_saved_seconds">Voz guardada: %1$.1f s de audio. Los códigos MOSS se crean la primera vez que el motor la usa.</string>
     <string name="voice_saved_toast">Tu voz se guardó como «Mi Voz Clonada».</string>
     <string name="delete_voice">Eliminar mi voz</string>
     <string name="delete_voice_title">¿Eliminar «Mi Voz Clonada»?</string>
-    <string name="delete_voice_message">Se borrarán el audio de referencia, los códigos y la transcripción guardados en este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="delete_voice_message">Se borrarán el audio de referencia, los códigos, la transcripción y la caché MOSS guardados en este dispositivo. Esta acción no se puede deshacer.</string>
     <string name="delete_voice_yes">Eliminar</string>
     <string name="delete_voice_no">Cancelar</string>
     <string name="voice_deleted">Perfil de voz eliminado.</string>
     <string name="done">Listo</string>
+
+    <string name="models_title">Gestión de modelos</string>
+    <string name="models_intro">Los modelos se descargan de Hugging Face bajo demanda y se verifican con SHA-256. Se guardan en el almacenamiento privado de la app y nunca se incluyen en el APK.</string>
+    <string name="models_backend_heading">Backend seleccionado</string>
+    <string name="models_recommended_label">Recomendado</string>
+    <string name="models_recommended_for">Recomendado para: %1$s</string>
+    <string name="models_size">Tamaño de descarga: ~%1$d MB</string>
+    <string name="models_storage">Almacenamiento libre: %1$d MB</string>
+    <string name="models_download">Descargar</string>
+    <string name="models_cancel">Cancelar descarga</string>
+    <string name="models_retry">Reintentar</string>
+    <string name="models_delete">Eliminar modelo</string>
+    <string name="models_downloading">Descargando… %1$d%%</string>
+    <string name="models_waiting_network">Esperando conexión de red…</string>
+    <string name="models_failed">La descarga falló: %1$s</string>
+    <string name="models_downloaded">Descargado y verificado con SHA-256.</string>
+    <string name="models_incomplete">Faltan archivos o cambiaron. Descarga de nuevo.</string>
+    <string name="models_not_downloaded">No descargado.</string>
+    <string name="models_not_enough_space">Poco espacio: este modelo necesita ~%1$d MB y solo hay %2$d MB libres.</string>
+    <string name="models_started">Descarga iniciada: %1$s</string>
+    <string name="models_cancelled">Descarga cancelada: %1$s</string>
+    <string name="models_delete_title">¿Eliminar %1$s?</string>
+    <string name="models_delete_message">Los archivos descargados se borrarán de este dispositivo.</string>
+    <string name="models_delete_yes">Eliminar</string>
+    <string name="models_delete_no">Cancelar</string>
+    <string name="models_delete_while_running">Cancela primero la descarga.</string>
+
+    <string name="performance_mode">Modo rendimiento (más RAM, más rápido)</string>
+    <string name="performance_mode_summary">MOSS: desactivado mantiene la PSS por debajo de ~520 MB (RTF ~1,1–1,4 en Snapdragon 870). Activado usa grafos ONNX optimizados para un RTF ~0,9 a cambio de ~850–940 MB de PSS. El motor TTS aplica el cambio en su próxima carga.</string>
+    <string name="performance_mode_on">Modo rendimiento activado. Reinicia el motor TTS (o el teléfono) para aplicarlo.</string>
+    <string name="performance_mode_off">Modo rendimiento desactivado (bajo consumo). Reinicia el motor TTS (o el teléfono) para aplicarlo.</string>
+
+    <string name="download_channel_name">Descargas de modelos</string>
+    <string name="download_channel_description">Progreso de las descargas de modelos TTS</string>
+    <string name="download_notification_title">Descargando %1$s</string>
 
     <string name="disclaimer">TalkBack es una marca de Google LLC. Este proyecto independiente no está afiliado ni respaldado por Google. Clona solo voces para las que tengas permiso. El audio generado es sintético.</string>
 </resources>

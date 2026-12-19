@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Downloads the Audio8-TTS-Realistic LiteRT graphs into tts-engine assets.
+OPTIONAL developer helper: prefetches the Audio8-TTS-Realistic LiteRT graphs into models/audio8-tts.
 
 .DESCRIPTION
 The model weights are intentionally not committed to git. This script downloads
@@ -12,7 +12,7 @@ powershell -ExecutionPolicy Bypass -File scripts/fetch-audio8-assets.ps1
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$dest = Join-Path $root "tts-engine/src/main/assets/audio8"
+$dest = Join-Path $root "models/audio8-tts"
 $base = "https://huggingface.co/litert-community/Audio8-TTS-Realistic-0.6b/resolve/main"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 

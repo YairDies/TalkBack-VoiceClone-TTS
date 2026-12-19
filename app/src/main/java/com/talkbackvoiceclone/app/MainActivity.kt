@@ -13,11 +13,14 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import com.talkbackvoiceclone.app.databinding.ActivityMainBinding
+import com.talkbackvoiceclone.tts.BackendPolicy
 import com.talkbackvoiceclone.tts.VoiceProfileStore
+import com.talkbackvoiceclone.tts.model.ModelCatalog
 import java.util.Locale
 
 /**
- * Welcome screen and setup entry point for the TTS engine.
+ * Welcome screen and setup entry point. Shows the selected TTS backend, whether its
+ * model is downloaded, and the active voice, and links to recording and model manager.
  */
 class MainActivity : Activity() {
 
@@ -30,6 +33,9 @@ class MainActivity : Activity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.manageModels.setOnClickListener {
+            startActivity(Intent(this, ModelManagerActivity::class.java))
+        }
         binding.recordVoice.setOnClickListener {
             startActivity(Intent(this, VoiceRecordingActivity::class.java))
         }
@@ -50,8 +56,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshStatus() {
-        val intent = Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE)
-            .setPackage(packageName)
+        val intent = Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE).setPackage(packageName)
         val services = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             packageManager.queryIntentServices(intent, PackageManager.ResolveInfoFlags.of(0))
         } else {
@@ -62,12 +67,23 @@ class MainActivity : Activity() {
             if (services.isEmpty()) R.string.engine_status_missing else R.string.engine_status_registered,
         )
 
-        val profiles = VoiceProfileStore.available(this)
+        val policy = BackendPolicy.resolve(this)
+        val modelReady = ModelCatalog.isDownloaded(this, policy.selectedBackend.modelId)
+        binding.backendStatus.text = getString(
+            R.string.backend_status,
+            policy.selectedBackend.displayName,
+            if (modelReady) getString(R.string.model_ready) else getString(R.string.model_not_downloaded),
+        )
+
+        val profiles = VoiceProfileStore.available(this, policy.selectedBackend)
         val userVoice = profiles.firstOrNull { !it.bundled }
+        val fallback = profiles.firstOrNull { it.mossBuiltin } ?: profiles.firstOrNull()
         binding.voiceStatus.setText(
             when {
                 userVoice != null -> R.string.voice_status_user
-                profiles.isNotEmpty() -> R.string.voice_status_bundled
+                policy.selectedBackend == com.talkbackvoiceclone.tts.TtsBackend.MOSS_TTS_NANO ->
+                    R.string.voice_status_builtin_moss
+                fallback != null -> R.string.voice_status_bundled
                 else -> R.string.voice_status_none
             },
         )
@@ -77,6 +93,12 @@ class MainActivity : Activity() {
     }
 
     private fun testVoice() {
+        val policy = BackendPolicy.resolve(this)
+        if (!ModelCatalog.isDownloaded(this, policy.selectedBackend.modelId)) {
+            Toast.makeText(this, R.string.test_voice_need_model, Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, ModelManagerActivity::class.java))
+            return
+        }
         val existing = probeTts
         if (existing != null) {
             if (!probeReady) {
@@ -97,7 +119,7 @@ class MainActivity : Activity() {
                     return@TextToSpeech
                 }
                 probeReady = true
-                current.setLanguage(VoiceProfileStore.defaultProfile(this)?.locale ?: Locale.US)
+                current.setLanguage(VoiceProfileStore.defaultProfile(this, policy.selectedBackend)?.locale ?: Locale.US)
                 current.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) = Unit
                     override fun onDone(utteranceId: String?) {

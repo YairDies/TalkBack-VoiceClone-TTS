@@ -13,11 +13,13 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 /**
- * Turns a 10 s microphone take into an Audio8 voice profile.
+ * Turns a 10 s microphone take into a voice profile.
  *
- * This deliberately loads only the codec encoder graph (about 419 MB), not the two
- * autoregressive graphs. The graph is closed immediately after the encode so the
- * recording screen does not keep the full TTS engine resident.
+ * The reference WAV and its transcript are always saved; MOSS-TTS-Nano encodes those
+ * codes later inside the TTS service using its own codec. If the optional Audio8 model
+ * (and its encoder graph) has been downloaded, Audio8 codes are also produced here so the
+ * Audio8 backend can use the same profile. Only the encoder graph is loaded, and it is
+ * closed immediately after the encode.
  */
 object VoiceProfileRegistrar {
     private const val TAG = "VoiceCloneRegistrar"
@@ -30,6 +32,7 @@ object VoiceProfileRegistrar {
         val recordedSeconds: Double,
         val keptSeconds: Double,
         val frames: Int,
+        val audio8Encoded: Boolean,
     )
 
     fun register(
@@ -44,9 +47,28 @@ object VoiceProfileRegistrar {
         require(kept.size >= Audio8Engine.SR) {
             "recording too short: read the whole guide sentence, then stop and save"
         }
+        val recordedSeconds = rawAudio.size / Audio8Engine.SR.toDouble()
+        val keptSeconds = kept.size / Audio8Engine.SR.toDouble()
+
+        if (!ModelStore.encoderAvailable(context)) {
+            val profile = VoiceProfileStore.saveUserVoice(
+                context = context,
+                codes = null,
+                transcript = transcript,
+                audio = kept,
+                locale = locale,
+                guideText = guideText,
+            )
+            Log.i(
+                TAG,
+                "REGISTERED reference_only recorded_s=" + fmt(recordedSeconds) +
+                    " kept_s=" + fmt(keptSeconds) + " audio8=false",
+            )
+            return Result(profile, 0.0, 0.0, 0.0, recordedSeconds, keptSeconds, 0, false)
+        }
+
         val modelDir = ModelStore.ensureEncoderModel(context)
         val threads = BackendPolicy.detect().threads
-
         val t0 = System.nanoTime()
         var model: CompiledModel? = null
         var input: com.google.ai.edge.litert.TensorBuffer? = null
@@ -90,25 +112,19 @@ object VoiceProfileRegistrar {
             output.close(); output = null
             model.close(); model = null
             val closeMs = (System.nanoTime() - c0) / 1e6
-            Log.i(TAG, "REGISTERED frames=" + frames + " recorded_s=" +
-                String.format(Locale.US, "%.2f", rawAudio.size / Audio8Engine.SR.toDouble()) +
-                " kept_s=" + String.format(Locale.US, "%.2f", kept.size / Audio8Engine.SR.toDouble()) +
-                " create_ms=" + String.format(Locale.US, "%.1f", createMs) +
-                " encode_ms=" + String.format(Locale.US, "%.1f", encodeMs) +
-                " close_ms=" + String.format(Locale.US, "%.1f", closeMs))
-            return Result(
-                profile = profile,
-                createMs = createMs,
-                encodeMs = encodeMs,
-                closeMs = closeMs,
-                recordedSeconds = rawAudio.size / Audio8Engine.SR.toDouble(),
-                keptSeconds = kept.size / Audio8Engine.SR.toDouble(),
-                frames = frames,
+            Log.i(
+                TAG,
+                "REGISTERED frames=" + frames + " recorded_s=" + fmt(recordedSeconds) +
+                    " kept_s=" + fmt(keptSeconds) + " create_ms=" + fmt(createMs) +
+                    " encode_ms=" + fmt(encodeMs) + " close_ms=" + fmt(closeMs) + " audio8=true",
             )
+            return Result(profile, createMs, encodeMs, closeMs, recordedSeconds, keptSeconds, frames, true)
         } finally {
             runCatching { input?.close() }
             runCatching { output?.close() }
             runCatching { model?.close() }
         }
     }
+
+    private fun fmt(v: Double): String = String.format(Locale.US, "%.2f", v)
 }

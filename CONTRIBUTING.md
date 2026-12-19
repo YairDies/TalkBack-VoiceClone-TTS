@@ -20,18 +20,9 @@ Requirements:
 - Android Studio with Android Gradle Plugin 9.5.3 support (optional but recommended)
 - About 4 GB free disk for the bundled Audio8-TTS assets and the resulting APK
 
-Fetch the model weights before building the installable APK:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/fetch-audio8-assets.ps1
-```
-
-```bash
-bash scripts/fetch-audio8-assets.sh
-```
-
-The five `.tflite` graphs and `tokenizer.json` are gitignored. Run the checks with the
-checked-in wrapper:
+The APK ships **no model weights**: MOSS-TTS-Nano INT8 and Audio8-TTS are downloaded
+on demand from the app's Model Manager into `filesDir/models/<model-id>/`. Build and
+run the checks with the checked-in wrapper:
 
 ```bash
 ./gradlew :tts-engine:testDebugUnitTest
@@ -40,7 +31,16 @@ checked-in wrapper:
 ```
 
 On Windows, use `gradlew.bat`. Do not commit `local.properties`, SDK paths, signing
-keys, reference WAVs, voice profiles, or model weights.
+keys, reference WAVs, voice profiles, or model weights (`models/`, `*.onnx`,
+`*.tflite`, `*.data` and `tokenizer.model` are ignored).
+
+`scripts/fetch-audio8-assets.*` is an optional developer helper that prefetches the
+Audio8 files into `models/audio8-tts/` for offline inspection or adb seeding. It is not
+needed to build or to use the app.
+
+To test MOSS end to end, download MOSS in Model Manager and run the instrumentation test
+described in the README. It measures TTFA, RTF and PSS and fails if synthesis reports an
+error.
 
 The build sets `android.uniquePackageNames=false` in `gradle.properties` because
 LiteRT 2.2.0's `litert` and transitive `litert-api` artifacts use the same manifest

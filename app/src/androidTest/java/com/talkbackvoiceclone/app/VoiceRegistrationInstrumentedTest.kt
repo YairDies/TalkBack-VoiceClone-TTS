@@ -4,6 +4,7 @@ package com.talkbackvoiceclone.app
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.talkbackvoiceclone.tts.TtsBackend
 import com.talkbackvoiceclone.tts.VoiceProfileRegistrar
 import com.talkbackvoiceclone.tts.VoiceProfileStore
 import com.talkbackvoiceclone.tts.audio8.Audio8Engine
@@ -40,15 +41,19 @@ class VoiceRegistrationInstrumentedTest {
             Locale.US,
             transcript,
         )
-        assertTrue(result.frames > 0)
+        if (result.audio8Encoded) {
+            assertTrue(result.frames > 0)
+        } else {
+            assertEquals(0, result.frames)
+        }
         assertTrue(VoiceProfileStore.hasUserVoice(ctx))
-        val profile = VoiceProfileStore.load(ctx, VoiceProfileStore.MY_VOICE_ID)
+        val profile = VoiceProfileStore.load(ctx, VoiceProfileStore.MY_VOICE_ID, TtsBackend.MOSS_TTS_NANO)
         assertNotNull(profile)
         assertEquals(transcript, profile!!.transcript)
-        assertEquals(VoiceProfileStore.MY_VOICE_NAME, profile.displayName)
+        assertEquals(VoiceProfileStore.MY_VOICE_NAME_MOSS, profile.displayName)
         Log.i(
             "VOICE_TEST",
-            "registered frames=" + result.frames +
+            "registered audio8=" + result.audio8Encoded + " frames=" + result.frames +
                 " kept_s=" + result.keptSeconds +
                 " create_ms=" + result.createMs +
                 " encode_ms=" + result.encodeMs +

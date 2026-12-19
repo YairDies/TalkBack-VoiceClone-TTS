@@ -75,6 +75,15 @@
                 android:textSize="15sp" />
 
             <TextView
+                android:id="@+id/backend_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/brand_primary"
+                android:textSize="14sp" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -83,6 +92,16 @@
                 android:textColor="@color/on_background_secondary"
                 android:textSize="14sp" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/manage_models"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:minHeight="52dp"
+            android:text="@string/manage_models"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/record_voice"

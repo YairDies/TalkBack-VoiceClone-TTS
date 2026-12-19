@@ -27,5 +27,9 @@ dependencies {
     // This is the artifact used by the official Audio8-TTS Android sample.
     implementation("com.google.ai.edge.litert:litert:2.2.0")
 
+    // ONNX Runtime Mobile for MOSS-TTS-Nano INT8. Version 1.20.0 is the one used by the
+    // official OpenMOSS Android sample; the graphs are opset 17.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+
     testImplementation("junit:junit:4.13.2")
 }

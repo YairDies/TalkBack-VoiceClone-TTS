@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: Apache-2.0`n# OPTIONAL developer helper: prefetches Audio8-TTS-Realistic files into models/audio8-tts.`n# The app downloads the same files on demand; model weights are never committed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="$ROOT/tts-engine/src/main/assets/audio8"
+DEST="$ROOT/models/audio8-tts"
 BASE="https://huggingface.co/litert-community/Audio8-TTS-Realistic-0.6b/resolve/main"
 mkdir -p "$DEST"
 

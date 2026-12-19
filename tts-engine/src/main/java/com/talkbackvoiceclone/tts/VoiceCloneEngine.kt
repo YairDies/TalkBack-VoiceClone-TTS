@@ -152,6 +152,8 @@ class VoiceCloneEngine(context: Context) : AutoCloseable {
                 if (token.get()) throw CancellationException("cancelled before synthesis")
                 val clean = Audio8Engine.clean(text)
                 require(clean.isNotEmpty()) { "empty text" }
+                val audio8Codes = voiceProfile.codes
+                    ?: error("Voice profile has no Audio8 codes; download Audio8-TTS and re-record this voice")
                 val chunks = StreamingTextChunker.split(clean, { engine.tokenizer.encode(it).size })
                 require(chunks.isNotEmpty()) { "the text chunker produced no chunks" }
 
@@ -170,7 +172,7 @@ class VoiceCloneEngine(context: Context) : AutoCloseable {
                     val r = engine.generateStreaming(
                         text = chunk,
                         refText = voiceProfile.transcript,
-                        refCodes = voiceProfile.codes,
+                        refCodes = audio8Codes,
                         sampler = sampler,
                         cancel = token,
                         maxNew = Audio8Engine.MAX_NEW,
