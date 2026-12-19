@@ -17,9 +17,9 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Device-only check of the encoder and profile store. The reference WAV is pushed by
- * scripts/run-device-checks.sh (or the adb command in the README) because it is not
- * bundled and is not a user recording.
+ * Device-only check of the encoder and profile store. The reference WAV is pushed with
+ * adb (see the "Tests" section of the README) because it is not bundled and is not a
+ * user recording.
  */
 @RunWith(AndroidJUnit4::class)
 class VoiceRegistrationInstrumentedTest {
