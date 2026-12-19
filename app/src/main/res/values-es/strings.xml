@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TalkBack VoiceClone TTS</string>
+    <string name="app_tagline">Clonación de voz zero-shot sin conexión para la síntesis de voz de Android.</string>
+
+    <string name="engine_status_heading">Estado del motor</string>
+    <string name="engine_status_checking">Comprobando el manifiesto combinado…</string>
+    <string name="engine_status_registered">Servicio TTS registrado. La primera síntesis carga el modelo local (unos 2 GB de RAM).</string>
+    <string name="engine_status_missing">No se encontró el servicio TTS. Recompila la app y revisa el manifiesto combinado.</string>
+    <string name="voice_status_heading">Voz activa</string>
+    <string name="voice_status_none">No hay perfiles de voz. Graba tu voz o restaura las voces de ejemplo.</string>
+    <string name="voice_status_user">Voz clonada lista: «Mi Voz Clonada». TalkBack la preferirá.</string>
+    <string name="voice_status_bundled">Aún no hay voz grabada. Se usarán las voces de ejemplo hasta que grabes la tuya.</string>
+    <string name="engine_status_note">Audio8-TTS-Realistic funciona totalmente sin conexión con LiteRT. La primera síntesis copia unos 1,6 GB desde el APK y carga el modelo; puede tardar varios segundos y usar unos 2 GB de RAM.</string>
+
+    <string name="record_voice">Grabar mi voz (10 s)</string>
+    <string name="record_voice_again">Grabar de nuevo (10 s)</string>
+    <string name="test_voice">Probar el motor TTS</string>
+    <string name="open_tts_settings">Abrir ajustes de texto a voz</string>
+    <string name="view_project">Ver el proyecto en GitHub</string>
+
+    <string name="getting_started_heading">Cómo activarlo</string>
+    <string name="getting_started_steps">1. Graba tu voz leyendo la frase guía.\n2. Abre los ajustes de texto a voz de Android y elige TalkBack VoiceClone TTS.\n3. Selecciona «Mi Voz Clonada» como voz (se prefiere automáticamente).\n4. Activa el motor para TalkBack.</string>
+
+    <string name="test_voice_busy">Ya hay una prueba en curso.</string>
+    <string name="test_voice_starting">Sintetizando con TalkBack VoiceClone TTS…</string>
+    <string name="test_voice_init_failed">No se pudo iniciar el motor TTS. Revisa logcat y que los modelos estén instalados.</string>
+    <string name="test_voice_done">Prueba completada. Revisa TTFA y RTF en logcat.</string>
+    <string name="test_voice_failed">La síntesis de prueba falló. Revisa logcat (VoiceCloneTts).</string>
+    <string name="test_phrase">Esta es una prueba del motor de voz clonada.</string>
+
+    <string name="tts_settings_not_found">No se pudieron abrir los ajustes de texto a voz en este dispositivo.</string>
+    <string name="browser_not_found">No hay navegador para abrir la página del proyecto.</string>
+
+    <string name="record_title">Grabar mi voz</string>
+    <string name="record_intro">Lee la frase guía en voz alta. Usaremos hasta 10 segundos de audio y su transcripción exacta para crear tu perfil de voz; el perfil se guarda solo en este dispositivo.</string>
+    <string name="voice_guide_heading">Frase guía (léela tal cual)</string>
+    <string name="voice_guide">Estoy grabando esta breve muestra para que la aplicación aprenda cómo suena mi voz.</string>
+    <string name="voice_guide_hint">Léela exactamente como está escrita. Tienes hasta 10 segundos; el ruido de fondo o cambiar la transcripción reduce la similitud de la voz.</string>
+    <string name="voice_saved_info">Perfil guardado: my_voice. Está solo en este dispositivo y el motor TTS lo usa primero.</string>
+    <string name="record_idle_status">Pulsa «Grabar mi voz» cuando estés en un lugar tranquilo.</string>
+    <string name="recording_status">Grabando… habla con naturalidad.</string>
+    <string name="record_stop">Detener y guardar</string>
+    <string name="record_cancel">Cancelar grabación</string>
+    <string name="record_cancelling">Cancelando…</string>
+    <string name="record_processing">Deteniendo la grabación…</string>
+    <string name="record_registering">Procesando la voz. La primera vez se copia el codificador (419 MB) y puede tardar.</string>
+    <string name="record_failed">No se pudo grabar o procesar la voz: %1$s</string>
+    <string name="record_cancelled">Grabación cancelada.</string>
+    <string name="mic_denied">Permiso de micrófono denegado. Las voces de ejemplo siguen funcionando, pero no puedes grabar la tuya.</string>
+    <string name="encoder_missing">Falta el codificador de voz en los assets del APK. Ejecuta scripts/fetch-audio8-assets y recompila.</string>
+    <plurals name="voice_saved_frames">
+        <item quantity="one">Voz guardada: %1$.1f s de audio, %2$d frame (encoder %3$.0f ms).</item>
+        <item quantity="many">Voz guardada: %1$.1f s de audio, %2$d frames (encoder %3$.0f ms).</item>
+        <item quantity="other">Voz guardada: %1$.1f s de audio, %2$d frames (encoder %3$.0f ms).</item>
+    </plurals>
+    <string name="voice_saved_toast">Tu voz se guardó como «Mi Voz Clonada».</string>
+    <string name="delete_voice">Eliminar mi voz</string>
+    <string name="delete_voice_title">¿Eliminar «Mi Voz Clonada»?</string>
+    <string name="delete_voice_message">Se borrarán el audio de referencia, los códigos y la transcripción guardados en este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="delete_voice_yes">Eliminar</string>
+    <string name="delete_voice_no">Cancelar</string>
+    <string name="voice_deleted">Perfil de voz eliminado.</string>
+    <string name="done">Listo</string>
+
+    <string name="disclaimer">TalkBack es una marca de Google LLC. Este proyecto independiente no está afiliado ni respaldado por Google. Clona solo voces para las que tengas permiso. El audio generado es sintético.</string>
+</resources>

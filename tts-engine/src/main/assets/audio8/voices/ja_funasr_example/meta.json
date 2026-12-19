@@ -1,0 +1,10 @@
+{
+  "reference_text": "うちの中学は弁当制で、持っていけない場合は、五十円の学校販売のパンを買う。",
+  "shape": [
+    10,
+    156
+  ],
+  "sample_rate": 44100,
+  "source": "FunAudioLLM/Fun-ASR-Nano-2512 example/ja.mp3 (Apache-2.0), 16 kHz -> 44.1 kHz resample_poly",
+  "encoder": "PyTorch fp32 codec encoder of the source checkpoint (codes identical to codec_encoder_fp16_10s.tflite on 99.4-99.8% of entries)"
+}

@@ -1,0 +1,10 @@
+{
+  "reference_text": "Mister Quilter has missed his chance, for he has failed even to make himself the Tupper of painting.",
+  "shape": [
+    10,
+    153
+  ],
+  "sample_rate": 44100,
+  "source": "LibriSpeech dev-clean 1272-128104-0013 (CC BY 4.0), 16 kHz -> 44.1 kHz resample_poly",
+  "encoder": "PyTorch fp32 codec encoder of the source checkpoint (codes identical to codec_encoder_fp16_10s.tflite on 99.4-99.8% of entries)"
+}

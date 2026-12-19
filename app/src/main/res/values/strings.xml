@@ -1,22 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TalkBack VoiceClone TTS</string>
-    <string name="app_tagline">Offline, open-source voice cloning for Android text-to-speech.</string>
+    <string name="app_tagline">Offline zero-shot voice cloning for Android text-to-speech.</string>
 
     <string name="engine_status_heading">Engine status</string>
     <string name="engine_status_checking">Checking the merged manifest…</string>
-    <string name="engine_status_registered">TTS service registered. The voice-cloning backend is not connected yet.</string>
+    <string name="engine_status_registered">TTS service registered. First synthesis loads the local model (about 2 GB of RAM).</string>
     <string name="engine_status_missing">TTS service not found. Rebuild the app and check the merged manifest.</string>
-    <string name="engine_status_note">This first release is a project scaffold. Synthesis is intentionally disabled until ZONOS3-Mini or Audio8-TTS is integrated.</string>
+    <string name="voice_status_heading">Active voice</string>
+    <string name="voice_status_none">No voice profiles found. Record your voice or restore the bundled voices.</string>
+    <string name="voice_status_user">Cloned voice ready: “Mi Voz Clonada”. TalkBack will prefer it.</string>
+    <string name="voice_status_bundled">No recorded voice yet. Bundled voices are used until you record yours.</string>
+    <string name="engine_status_note">Audio8-TTS-Realistic runs fully offline with LiteRT. The first synthesis copies about 1.6 GB from the APK and loads the model; this can take several seconds and roughly 2 GB of RAM.</string>
 
+    <string name="record_voice">Record my voice (10 s)</string>
+    <string name="record_voice_again">Record again (10 s)</string>
+    <string name="test_voice">Test the TTS engine</string>
     <string name="open_tts_settings">Open Android text-to-speech settings</string>
     <string name="view_project">View project on GitHub</string>
 
-    <string name="getting_started_heading">Enable the engine</string>
-    <string name="getting_started_steps">1. Open Android text-to-speech settings.\n2. Choose TalkBack VoiceClone TTS as the preferred engine.\n3. Keep the engine selected while the synthesis backend is under development.\n\nSynthesis will remain unavailable until a model backend lands.</string>
+    <string name="getting_started_heading">Get it working</string>
+    <string name="getting_started_steps">1. Record your voice with the guide sentence.\n2. Open Android text-to-speech settings and choose TalkBack VoiceClone TTS.\n3. Select “Mi Voz Clonada” as the voice (it is preferred automatically).\n4. Enable the engine for TalkBack.</string>
+
+    <string name="test_voice_busy">A test is already running.</string>
+    <string name="test_voice_starting">Synthesizing with TalkBack VoiceClone TTS…</string>
+    <string name="test_voice_init_failed">Could not start the TTS engine. Check logcat and that the model assets are installed.</string>
+    <string name="test_voice_done">Test complete. Check TTFA and RTF in logcat.</string>
+    <string name="test_voice_failed">The test synthesis failed. Check logcat (VoiceCloneTts).</string>
+    <string name="test_phrase">This is a test of the cloned voice engine.</string>
 
     <string name="tts_settings_not_found">Android text-to-speech settings could not be opened on this device.</string>
     <string name="browser_not_found">No browser is available to open the project page.</string>
-    <string name="disclaimer">TalkBack is a trademark of Google LLC. This independent project is not affiliated with or endorsed by Google. Only clone voices that you have permission to use.</string>
+
+    <string name="record_title">Record my voice</string>
+    <string name="record_intro">Read the guide sentence aloud. Up to 10 seconds of audio and its exact transcript become your voice profile; the profile is stored only on this device.</string>
+    <string name="voice_guide_heading">Guide sentence (read it exactly)</string>
+    <string name="voice_guide">I am recording this short sample so that the app can learn the sound of my voice.</string>
+    <string name="voice_guide_hint">Read it exactly as written. You have up to 10 seconds; background noise or a changed transcript lowers voice similarity.</string>
+    <string name="voice_saved_info">Profile saved: my_voice. It stays on this device and is the first choice of the TTS engine.</string>
+    <string name="record_idle_status">Tap “Record my voice” when you are somewhere quiet.</string>
+    <string name="recording_status">Recording… speak naturally.</string>
+    <string name="record_stop">Stop and save</string>
+    <string name="record_cancel">Cancel recording</string>
+    <string name="record_cancelling">Cancelling…</string>
+    <string name="record_processing">Stopping the recording…</string>
+    <string name="record_registering">Processing the voice. The first run copies the 419 MB encoder and can take a while.</string>
+    <string name="record_failed">Could not record or process the voice: %1$s</string>
+    <string name="record_cancelled">Recording cancelled.</string>
+    <string name="mic_denied">Microphone permission denied. Bundled voices still work, but recording your own voice is off.</string>
+    <string name="encoder_missing">The voice encoder is missing from the APK assets. Run scripts/fetch-audio8-assets and rebuild.</string>
+    <plurals name="voice_saved_frames">
+        <item quantity="one">Voice saved: %1$.1f s of audio, %2$d frame (encoder %3$.0f ms).</item>
+        <item quantity="other">Voice saved: %1$.1f s of audio, %2$d frames (encoder %3$.0f ms).</item>
+    </plurals>
+    <string name="voice_saved_toast">Your voice was saved as “Mi Voz Clonada”.</string>
+    <string name="delete_voice">Delete my voice</string>
+    <string name="delete_voice_title">Delete “Mi Voz Clonada”?</string>
+    <string name="delete_voice_message">The reference audio, codes, and transcript stored on this device will be deleted. This cannot be undone.</string>
+    <string name="delete_voice_yes">Delete</string>
+    <string name="delete_voice_no">Cancel</string>
+    <string name="voice_deleted">Voice profile deleted.</string>
+    <string name="done">Done</string>
+
+    <string name="disclaimer">TalkBack is a trademark of Google LLC. This independent project is not affiliated with or endorsed by Google. Only clone voices that you have permission to use. Generated audio is synthetic.</string>
     <string name="project_url" translatable="false">https://github.com/YairDies/TalkBack-VoiceClone-TTS</string>
 </resources>

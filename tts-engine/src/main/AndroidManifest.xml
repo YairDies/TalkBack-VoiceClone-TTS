@@ -4,14 +4,16 @@
     <application>
 
         <!--
-            The system binds to this service with BIND_TTS_SERVICE. The
-            meta-data resource tells Android where the engine settings screen is.
+            The system binds to this service with BIND_TTS_SERVICE. The separate ":tts"
+            process keeps the large LiteRT working set away from the recording UI.
+            The meta-data resource tells Android where the engine settings screen is.
         -->
         <service
             android:name="com.talkbackvoiceclone.tts.VoiceCloneTtsService"
             android:exported="true"
             android:label="@string/tts_engine_label"
-            android:permission="android.permission.BIND_TTS_SERVICE">
+            android:permission="android.permission.BIND_TTS_SERVICE"
+            android:process=":tts">
             <intent-filter>
                 <action android:name="android.intent.action.TTS_SERVICE" />
                 <category android:name="android.intent.category.DEFAULT" />

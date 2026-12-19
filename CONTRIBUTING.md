@@ -18,16 +18,38 @@ Requirements:
 - JDK 17 or newer
 - Android SDK Platform 36 and Build Tools 36.0.0
 - Android Studio with Android Gradle Plugin 9.5.3 support (optional but recommended)
+- About 4 GB free disk for the bundled Audio8-TTS assets and the resulting APK
 
-Run the build and lint checks with the checked-in wrapper:
+Fetch the model weights before building the installable APK:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/fetch-audio8-assets.ps1
+```
 
 ```bash
-./gradlew build
-./gradlew lint
+bash scripts/fetch-audio8-assets.sh
+```
+
+The five `.tflite` graphs and `tokenizer.json` are gitignored. Run the checks with the
+checked-in wrapper:
+
+```bash
+./gradlew :tts-engine:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleDebug
 ```
 
 On Windows, use `gradlew.bat`. Do not commit `local.properties`, SDK paths, signing
-keys, or model weights.
+keys, reference WAVs, voice profiles, or model weights.
+
+The build sets `android.uniquePackageNames=false` in `gradle.properties` because
+LiteRT 2.2.0's `litert` and transitive `litert-api` artifacts use the same manifest
+namespace. Remove that workaround only after LiteRT fixes the upstream collision
+(<https://github.com/google-ai-edge/LiteRT/issues/8474>).
+
+See the README for the encoder instrumentation test. It needs a reference WAV with the
+sentence used by the test and a connected device; it takes tens of seconds on older
+phones because the encoder graph is ~419 MB.
 
 ## Branches and commits
 
@@ -52,8 +74,8 @@ docs: describe the LiteRT integration plan
 A pull request should:
 
 - Explain the problem and the chosen approach.
-- Build with `./gradlew build`.
-- Pass `./gradlew lint`.
+- Build with `./gradlew :app:assembleDebug`.
+- Pass `./gradlew :app:lintDebug` and `./gradlew :tts-engine:testDebugUnitTest`.
 - Include tests when logic can be tested without a device.
 - Include a TalkBack or accessibility check when the UI changes.
 - Avoid committing binaries, model weights, secrets, or generated build output.
