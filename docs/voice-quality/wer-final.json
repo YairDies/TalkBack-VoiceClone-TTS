@@ -1,0 +1,39 @@
+{
+  "metric": "word error rate after lowercasing, accent stripping and punctuation removal",
+  "clips": {
+    "base_1.wav": {
+      "wer": 0.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Hola, soy Aldo."
+    },
+    "base_2.wav": {
+      "wer": 0.1,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy hablamos de la inteligencia artificial aplicada a las imágenes dentales."
+    },
+    "base_3.wav": {
+      "wer": 0.0556,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "Cada vez aparecen más estudios que dicen que la inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    },
+    "cloned_1.wav": {
+      "wer": 0.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Hola, soy Aldo."
+    },
+    "cloned_2.wav": {
+      "wer": 0.1,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy hablamos de inteligencia aplicada a las imágenes dentales."
+    },
+    "cloned_3.wav": {
+      "wer": 0.0,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    }
+  },
+  "means": {
+    "base": 0.0519,
+    "cloned": 0.0333
+  }
+}

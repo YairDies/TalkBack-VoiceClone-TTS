@@ -1,0 +1,7 @@
+judge_id,sentence,clip,system,timbre_similarity,intelligibility,naturalness,prosody,preference,notes
+J1,1,A,cloned,4,4,3,4,cloned,example row - replace with real scores
+J1,1,B,base,2,4,4,4,cloned,
+J1,2,A,cloned,5,4,3,4,cloned,
+J1,2,B,base,2,4,4,4,cloned,
+J1,3,A,cloned,5,4,3,4,cloned,
+J1,3,B,base,2,4,4,4,cloned,

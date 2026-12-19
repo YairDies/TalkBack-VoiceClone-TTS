@@ -187,9 +187,16 @@ object VoiceProfileStore {
         codes: Array<IntArray>?,
         transcript: String,
         audio: FloatArray,
+        sampleRate: Int = Audio8Engine.SR,
         locale: Locale,
         guideText: String,
     ): VoiceProfile {
+        val refText = transcript.trim()
+        require(refText.isNotBlank()) {
+            "La transcripción de la referencia (ref_text) es obligatoria para clonar la voz."
+        }
+        val validation = ReferenceRules.validate(audio.size, sampleRate)
+        require(validation.ok) { validation.message ?: "La referencia debe durar entre 10 y 30 s." }
         if (codes != null) {
             require(codes.size == Audio8Engine.NUM_CB) { "expected " + Audio8Engine.NUM_CB + " codebook rows" }
             val n = codes[0].size
@@ -209,11 +216,13 @@ object VoiceProfileStore {
                 )
             }
             val meta = JSONObject()
-                .put("reference_text", transcript)
+                .put("reference_text", refText)
+                .put("ref_text", refText)
                 .put("locale", locale.toLanguageTag())
                 .put("guide_text", guideText)
-                .put("sample_rate", Audio8Engine.SR)
-                .put("source", "recorded on this phone by TalkBack VoiceClone TTS")
+                .put("sample_rate", sampleRate)
+                .put("duration_seconds", audio.size.toDouble() / sampleRate)
+                .put("source", "recorded or imported on this phone by TalkBack VoiceClone TTS")
                 .put("created_epoch_ms", System.currentTimeMillis())
             if (codes != null) {
                 meta.put("audio8_codes", true)
@@ -221,7 +230,7 @@ object VoiceProfileStore {
                 meta.put("encoder", Audio8Engine.ENCODER)
             }
             File(tmp, "meta.json").writeText(meta.toString(2))
-            Wav.writeMono16(File(tmp, "reference.wav"), Wav.floatToPcm16(audio), Audio8Engine.SR)
+            Wav.writeMono16(File(tmp, "reference.wav"), Wav.floatToPcm16(audio), sampleRate)
             val dest = userVoiceDir(context)
             dest.deleteRecursively()
             check(tmp.renameTo(dest)) { "could not write " + dest.path }
@@ -241,6 +250,9 @@ object VoiceProfileStore {
         if (!file.isFile) return null
         return runCatching {
             val o = JSONObject(file.readText())
+            // Version 2 = 10 s windows with 2 s overlap; older caches used a different
+            // codec-encode path and must be regenerated.
+            if (o.optInt("version", 0) < MOSS_CODES_VERSION) return null
             if (o.optString("reference_sha256") != referenceSha256) return null
             val rows = o.getJSONArray("codes")
             List(rows.length()) { f ->
@@ -261,7 +273,7 @@ object VoiceProfileStore {
             codes.put(row)
         }
         val o = JSONObject()
-            .put("version", 1)
+            .put("version", MOSS_CODES_VERSION)
             .put("reference_sha256", referenceSha256)
             .put("frames", frames.size)
             .put("quantizers", frames[0].size)
@@ -278,4 +290,7 @@ object VoiceProfileStore {
     fun deleteUserVoice(context: Context) {
         userVoiceDir(context).deleteRecursively()
     }
+
+    /** Bump when the reference codec-encode path changes so old caches are discarded. */
+    private const val MOSS_CODES_VERSION = 2
 }

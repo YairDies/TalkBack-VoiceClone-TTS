@@ -18,7 +18,7 @@ Requirements:
 - JDK 17 or newer
 - Android SDK Platform 36 and Build Tools 36.0.0
 - Android Studio with Android Gradle Plugin 9.5.3 support (optional but recommended)
-- About 4 GB free disk for the bundled Audio8-TTS assets and the resulting APK
+- About 2 GB free disk for the build, plus the models you choose to download
 
 The APK ships **no model weights**: MOSS-TTS-Nano INT8 and Audio8-TTS are downloaded
 on demand from the app's Model Manager into `filesDir/models/<model-id>/`. Build and
@@ -42,14 +42,25 @@ To test MOSS end to end, download MOSS in Model Manager and run the instrumentat
 described in the README. It measures TTFA, RTF and PSS and fails if synthesis reports an
 error.
 
+Reference contract: a reference must be 10–30 s and needs its **exact transcript**
+(`ref_text`). The app rejects shorter/longer clips and blank text; the engine throws
+`MissingReferenceTextException` if a cloning request arrives without `ref_text`. Do not
+relax this to "try anyway": the project treats it as non-negotiable.
+
+Voice-quality changes need evidence. Follow
+[`docs/voice-quality-protocol.md`](docs/voice-quality-protocol.md): objective WavLM-SV
+cosine similarity and ASR WER are useful, but a human panel of at least 3 judges is still
+required before claiming subjective intelligibility. Keep reference WAVs and generated
+clips out of git.
+
 The build sets `android.uniquePackageNames=false` in `gradle.properties` because
 LiteRT 2.2.0's `litert` and transitive `litert-api` artifacts use the same manifest
 namespace. Remove that workaround only after LiteRT fixes the upstream collision
 (<https://github.com/google-ai-edge/LiteRT/issues/8474>).
 
-See the README for the encoder instrumentation test. It needs a reference WAV with the
-sentence used by the test and a connected device; it takes tens of seconds on older
-phones because the encoder graph is ~419 MB.
+See the README for the device tests. `VoiceQualityInstrumentedTest` needs a 10–30 s
+reference WAV (`ref26.wav`) with its exact transcript and a connected phone; the MOSS
+codec encoder is the slow part. Do not commit the WAV or the generated clips.
 
 ## Branches and commits
 

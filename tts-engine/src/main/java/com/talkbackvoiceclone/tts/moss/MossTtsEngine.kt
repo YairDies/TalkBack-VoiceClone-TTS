@@ -8,6 +8,8 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.os.SystemClock
 import android.util.Log
+import com.talkbackvoiceclone.tts.ProsodyHint
+import com.talkbackvoiceclone.tts.ProsodyProcessor
 import com.talkbackvoiceclone.tts.StreamingTextChunker
 import com.talkbackvoiceclone.tts.audio8.Wav
 import org.json.JSONArray
@@ -47,6 +49,9 @@ class MossTtsEngine(
     class MissingModelException(val dir: File, val missing: List<String>) : IllegalStateException(
         "MOSS-TTS-Nano model is not downloaded in " + dir.path + " (missing: " + missing.joinToString(", ") + ")",
     )
+
+    class MissingReferenceTextException :
+        IllegalArgumentException("La transcripción exacta de la referencia (ref_text) es obligatoria para clonar la voz.")
 
     data class SynthesisReport(
         val textChunks: Int,
@@ -182,18 +187,26 @@ class MossTtsEngine(
     /**
      * Synthesizes [text] and emits mono 16-bit PCM chunks at [sampleRate].
      * [promptCodes] is a list of codec frames [16] for the cloned voice; null selects the
-     * built-in voice from browser_poc_manifest.json.
+     * built-in voice from browser_poc_manifest.json. Cloning requires the exact
+     * [refText] of the reference recording; a blank transcript is rejected.
+     * [prosody] is applied acoustically after the codec (the ONNX graphs have no
+     * emotion/prosody inputs).
      */
     fun synthesizeStreaming(
         text: String,
         promptCodes: List<IntArray>?,
+        refText: String?,
         cancel: AtomicBoolean?,
         callback: (ByteArray) -> Unit,
+        prosody: ProsodyHint = ProsodyHint(),
     ): SynthesisReport = synchronized(resetLock) {
         check(!closed) { "MossTtsEngine is closed" }
         val clean = text.trim()
         require(clean.isNotEmpty()) { "empty text" }
-        val refCodes = promptCodes?.takeIf { it.isNotEmpty() } ?: builtinPrompt()
+        val cloning = promptCodes?.isNotEmpty() == true
+        if (cloning && refText.isNullOrBlank()) throw MissingReferenceTextException()
+        com.talkbackvoiceclone.tts.MossPromptRules.requireReferenceText(promptCodes, refText)
+        val refCodes = if (cloning) promptCodes!! else builtinPrompt()
         val chunks = StreamingTextChunker.split(clean, { tokenizer.encode(it).size }, MAX_TEXT_TOKENS)
         require(chunks.isNotEmpty()) { "the text chunker produced no chunks" }
 
@@ -209,11 +222,13 @@ class MossTtsEngine(
             if (samples.isEmpty()) return
             if (token.get()) throw CancellationException("synthesis cancelled")
             if (firstAudioNs == 0L) firstAudioNs = nowNs()
-            val pcm = Wav.floatToPcm16(samples)
+            val styled = ProsodyProcessor.process(samples, codecSampleRate, prosody)
+            if (styled.isEmpty()) return
+            val pcm = Wav.floatToPcm16(styled)
+            audioSamples += styled.size
             val c0 = nowNs()
             callback(pcm)
             callbackNs += nowNs() - c0
-            audioSamples += samples.size
         }
 
         for ((chunkIndex, chunk) in chunks.withIndex()) {
@@ -246,7 +261,12 @@ class MossTtsEngine(
             "SYNTH chunks=" + chunks.size + " tokens=" + tokenCount + " frames=" + totalFrames +
                 " audio_s=" + fmt(audioSamples / codecSampleRate.toDouble()) +
                 " first_audio_ms=" + fmt(result.firstAudioMs) + " wall_ms=" + fmt(wallMs) +
-                " compute_ms=" + fmt(result.computeMs) + " codec_ms=" + fmt(result.codecMs),
+                " compute_ms=" + fmt(result.computeMs) + " codec_ms=" + fmt(result.codecMs) +
+                " cloning=" + cloning + " ref_text_chars=" + (refText?.length ?: 0) +
+                " emotion=" + prosody.emotion.id + " prosody_rate=" + fmt2(prosody.rate.toDouble()) +
+                " prosody_pitch=" + fmt2(prosody.pitch.toDouble()) +
+                " emotion_detail=(" + fmt2(prosody.valence.toDouble()) + "," +
+                fmt2(prosody.arousal.toDouble()) + "," + fmt2(prosody.intensity.toDouble()) + ")",
         )
         result
     }
@@ -525,12 +545,17 @@ class MossTtsEngine(
         val (mono, sourceRate) = Wav.monoFloat(wavFile)
         require(mono.isNotEmpty()) { "reference audio is empty" }
         val mono48 = if (sourceRate == codecSampleRate) mono else resampleLinear(mono, sourceRate, codecSampleRate)
-        val n = min(mono48.size, codecSampleRate * 10)
-        require(n > codecSampleRate / 5) { "reference audio is too short" }
-        val stereo = FloatArray(2 * n)
-        System.arraycopy(mono48, 0, stereo, 0, n)
-        System.arraycopy(mono48, 0, stereo, n, n)
-
+        val validation = com.talkbackvoiceclone.tts.ReferenceRules.validate(mono48.size, codecSampleRate)
+        require(validation.ok) { validation.message ?: "La referencia debe durar entre 10 y 30 s." }
+        val n = mono48.size
+        // The codec encoder materializes activations proportional to its input length.
+        // A single 26 s pass exceeded the memory budget of a 6 GB phone (system LMK kill);
+        // 10 s passes stay around 500 MB. Longer references are therefore encoded in
+        // consecutive 10 s windows and the code frames are concatenated. This is a
+        // documented trade-off: there can be a small seam every 10 s of the prompt.
+        val maxChunk = codecSampleRate * REFERENCE_CHUNK_SECONDS
+        val overlapSamples = codecSampleRate * REFERENCE_OVERLAP_SECONDS
+        val frames = ArrayList<IntArray>(n / (codecSampleRate / 13) + 8)
         val t0 = nowNs()
         val sessionOptions = OrtSession.SessionOptions().apply {
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
@@ -540,35 +565,57 @@ class MossTtsEngine(
             setMemoryPatternOptimization(false)
         }
         var session: OrtSession? = null
-        var waveform: OnnxTensor? = null
-        var lengths: OnnxTensor? = null
         try {
             session = env.createSession(File(modelDir, "moss_audio_tokenizer_encode.onnx").absolutePath, sessionOptions)
-            waveform = floatTensor(stereo, longArrayOf(1, 2, n.toLong()))
-            lengths = intTensor(intArrayOf(n), longArrayOf(1))
-            session.run(mapOf("waveform" to waveform, "input_lengths" to lengths)).use { result ->
-                val codesRaw = flattenInts(result.requiredTensor("audio_codes").value)
-                val codeLength = flattenInts(result.requiredTensor("audio_code_lengths").value).firstOrNull() ?: 0
-                require(codeLength > 0) { "codec encoder returned no codes" }
-                val frames = ArrayList<IntArray>(codeLength)
-                val quantizers = numQuantizers
-                require(codesRaw.size >= codeLength * quantizers) { "unexpected audio_codes shape" }
-                for (f in 0 until codeLength) {
-                    frames.add(IntArray(quantizers) { q -> codesRaw[f * quantizers + q] })
+            var offset = 0
+            var chunkIndex = 0
+            val quantizers = numQuantizers
+            val samplesPerFrame = 3840
+            while (offset < n) {
+                val size = min(maxChunk, n - offset)
+                val stereo = FloatArray(2 * size)
+                System.arraycopy(mono48, offset, stereo, 0, size)
+                System.arraycopy(mono48, offset, stereo, size, size)
+                var waveform: OnnxTensor? = null
+                var lengths: OnnxTensor? = null
+                try {
+                    waveform = floatTensor(stereo, longArrayOf(1, 2, size.toLong()))
+                    lengths = intTensor(intArrayOf(size), longArrayOf(1))
+                    session.run(mapOf("waveform" to waveform, "input_lengths" to lengths)).use { result ->
+                        val codesRaw = flattenInts(result.requiredTensor("audio_codes").value)
+                        val codeLength = flattenInts(result.requiredTensor("audio_code_lengths").value).firstOrNull() ?: 0
+                        require(codeLength > 0) { "codec encoder returned no codes" }
+                        require(codesRaw.size >= codeLength * quantizers) { "unexpected audio_codes shape" }
+                        // Each window restates the last 2 s of the previous one; those
+                        // repeated frames are dropped so the prompt stays continuous.
+                        val drop = if (offset == 0) 0 else (overlapSamples / samplesPerFrame)
+                        for (f in drop until codeLength) {
+                            frames.add(IntArray(quantizers) { q -> codesRaw[f * quantizers + q] })
+                        }
+                        Log.i(
+                            TAG,
+                            "ENCODE chunk=" + chunkIndex + " samples=" + size + " frames=" + codeLength +
+                                " ms=" + fmt(ms(nowNs() - t0)),
+                        )
+                    }
+                } finally {
+                    waveform?.close()
+                    lengths?.close()
                 }
-                Log.i(
-                    TAG,
-                    "ENCODE reference source_rate=" + sourceRate + " samples_48k=" + n + " frames=" + codeLength +
-                        " ms=" + fmt(ms(nowNs() - t0)),
-                )
-                return frames
+                if (offset + size >= n) break
+                offset += size - overlapSamples
+                chunkIndex++
             }
         } finally {
-            waveform?.close()
-            lengths?.close()
             session?.close()
             sessionOptions.close()
         }
+        Log.i(
+            TAG,
+            "ENCODE reference source_rate=" + sourceRate + " samples_48k=" + n + " frames=" + frames.size +
+                " chunks=" + ((n + maxChunk - 1) / maxChunk) + " ms=" + fmt(ms(nowNs() - t0)),
+        )
+        return frames
     }
 
     // ---------------- prompt / rows ----------------
@@ -741,6 +788,8 @@ class MossTtsEngine(
     private fun ms(ns: Long): Double = ns / 1e6
     private fun fmt(v: Double): String = String.format(Locale.US, "%.1f", v)
 
+    private fun fmt2(v: Double): String = String.format(Locale.US, "%.2f", v)
+
     private fun resampleLinear(input: FloatArray, fromRate: Int, toRate: Int): FloatArray {
         if (fromRate == toRate || input.isEmpty()) return input
         val outLen = (input.size.toLong() * toRate / fromRate).toInt().coerceAtLeast(1)
@@ -814,6 +863,10 @@ class MossTtsEngine(
         const val TAG = "MossTtsEngine"
         const val MAX_TEXT_TOKENS = 75
         const val MAX_FRAMES = 375
+        /** Longer references are encoded in windows of this many seconds to bound memory. */
+        const val REFERENCE_CHUNK_SECONDS = 10
+        /** Seconds of the previous window repeated to give the encoder context at the seam. */
+        const val REFERENCE_OVERLAP_SECONDS = 2
         const val FIRST_CODEC_CHUNK_FRAMES = 2
         const val NEXT_CODEC_CHUNK_FRAMES = 8
         const val INTER_CHUNK_PAUSE_SAMPLES = 48_000 * 180 / 1000

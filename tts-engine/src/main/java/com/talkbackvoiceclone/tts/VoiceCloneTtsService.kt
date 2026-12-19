@@ -196,13 +196,21 @@ class VoiceCloneTtsService : TextToSpeechService() {
             awaitLoaded()
             if (cancel.get() || stopped) throw CancellationException("stopped before synthesis")
             val synthStartNs = SystemClock.elapsedRealtimeNanos()
+            val prosody = ProsodyPreferences(this).load()
             var computeMs = Double.NaN
 
             when (selectedBackend) {
                 TtsBackend.MOSS_TTS_NANO -> {
                     val engine = moss ?: throw IllegalStateException("MOSS engine is not loaded")
                     val prompt = resolveMossPrompt(profile, engine)
-                    val report = engine.synthesizeStreaming(text, prompt, cancel) { pcm -> emitPcm(pcm) }
+                    val report = engine.synthesizeStreaming(
+                        text = text,
+                        promptCodes = prompt,
+                        refText = profile.transcript,
+                        cancel = cancel,
+                        callback = { pcm -> emitPcm(pcm) },
+                        prosody = prosody,
+                    )
                     computeMs = report.computeMs
                 }
                 TtsBackend.AUDIO8_TTS -> {
@@ -248,6 +256,7 @@ class VoiceCloneTtsService : TextToSpeechService() {
             val code = when (t) {
                 is ModelNotDownloadedException, is ModelStore.MissingModelAssets,
                 is MossTtsEngine.MissingModelException -> TextToSpeech.ERROR_NOT_INSTALLED_YET
+                is MossTtsEngine.MissingReferenceTextException -> TextToSpeech.ERROR_INVALID_REQUEST
                 else -> TextToSpeech.ERROR_SYNTHESIS
             }
             runCatching { callback.error(code) }

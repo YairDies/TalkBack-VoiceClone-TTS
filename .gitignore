@@ -51,3 +51,9 @@ tts-engine/src/main/assets/audio8/*.optimized.onnx
 *.tflite
 *.onnx
 *.data
+
+# Voice-quality evaluation material (real voice, regenerate locally)
+docs/voice-quality/materials/
+docs/voice-quality/**/*.wav
+__pycache__/
+*.pyc

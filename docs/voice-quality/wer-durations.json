@@ -1,0 +1,71 @@
+{
+  "metric": "word error rate after lowercasing, accent stripping and punctuation removal",
+  "clips": {
+    "dur10_s1.wav": {
+      "wer": 0.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Hola, soy Aldo."
+    },
+    "dur10_s2.wav": {
+      "wer": 0.2,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy vemos inteligencia artificial aplicada a las imágenes dentales."
+    },
+    "dur10_s3.wav": {
+      "wer": 0.0,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    },
+    "dur15_s1.wav": {
+      "wer": 1.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Voilà, sweet, adai."
+    },
+    "dur15_s2.wav": {
+      "wer": 0.1,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy hablamos de inteligencia artificial dedicada a las imágenes dentales."
+    },
+    "dur15_s3.wav": {
+      "wer": 0.1111,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "A veces aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    },
+    "dur20_s1.wav": {
+      "wer": 0.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Hola, soy Aldo."
+    },
+    "dur20_s2.wav": {
+      "wer": 0.0,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales."
+    },
+    "dur20_s3.wav": {
+      "wer": 0.0,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    },
+    "dur26_s1.wav": {
+      "wer": 0.0,
+      "reference": "Hola, soy Aldo.",
+      "hypothesis": "Hola, soy Aldo."
+    },
+    "dur26_s2.wav": {
+      "wer": 0.1,
+      "reference": "Hoy hablamos de inteligencia artificial aplicada a las imágenes dentales.",
+      "hypothesis": "Hoy hablamos de inteligencia aplicada a las imágenes dentales."
+    },
+    "dur26_s3.wav": {
+      "wer": 0.0,
+      "reference": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante.",
+      "hypothesis": "Cada vez aparecen más estudios que dicen que una inteligencia artificial puede detectar enfermedades con una precisión impresionante."
+    }
+  },
+  "means": {
+    "dur10": 0.0667,
+    "dur15": 0.4037,
+    "dur20": 0.0,
+    "dur26": 0.0333
+  }
+}

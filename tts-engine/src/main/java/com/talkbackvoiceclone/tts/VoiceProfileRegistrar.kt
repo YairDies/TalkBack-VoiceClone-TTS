@@ -13,13 +13,15 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 /**
- * Turns a 10 s microphone take into a voice profile.
+ * Turns a 10-30 s recording or uploaded file into a voice profile.
  *
- * The reference WAV and its transcript are always saved; MOSS-TTS-Nano encodes those
- * codes later inside the TTS service using its own codec. If the optional Audio8 model
- * (and its encoder graph) has been downloaded, Audio8 codes are also produced here so the
- * Audio8 backend can use the same profile. Only the encoder graph is loaded, and it is
- * closed immediately after the encode.
+ * The source-rate reference WAV and the user-provided exact transcript are always saved.
+ * MOSS-TTS-Nano encodes its own 48 kHz codes from that WAV inside the TTS service. If the
+ * optional Audio8 backend is installed, Audio8 codes are also produced here from the
+ * first 10.03 s (resampled to 44.1 kHz when needed).
+ *
+ * Validation is non-negotiable: the transcript must not be blank and the reference must
+ * be between [ReferenceRules.MIN_SECONDS] and [ReferenceRules.MAX_SECONDS].
  */
 object VoiceProfileRegistrar {
     private const val TAG = "VoiceCloneRegistrar"
@@ -41,28 +43,33 @@ object VoiceProfileRegistrar {
         transcript: String,
         locale: Locale,
         guideText: String,
+        sampleRate: Int = Audio8Engine.SR,
     ): Result {
-        require(transcript.isNotBlank()) { "the voice transcript is empty" }
-        val kept = ReferenceAudio.normalize(ReferenceAudio.trimSilence(rawAudio, Audio8Engine.SR))
-        require(kept.size >= Audio8Engine.SR) {
-            "recording too short: read the whole guide sentence, then stop and save"
+        val refText = transcript.trim()
+        require(refText.isNotBlank()) {
+            "La transcripción de la referencia (ref_text) es obligatoria para clonar la voz."
         }
-        val recordedSeconds = rawAudio.size / Audio8Engine.SR.toDouble()
-        val keptSeconds = kept.size / Audio8Engine.SR.toDouble()
+        require(sampleRate > 0) { "Frecuencia de muestreo inválida." }
+        val kept = ReferenceAudio.normalize(ReferenceAudio.trimSilence(rawAudio, sampleRate))
+        val validation = ReferenceRules.validate(kept.size, sampleRate)
+        require(validation.ok) { validation.message ?: "La referencia no cumple la duración requerida (10-30 s)." }
+        val recordedSeconds = rawAudio.size.toDouble() / sampleRate
+        val keptSeconds = kept.size.toDouble() / sampleRate
 
         if (!ModelStore.encoderAvailable(context)) {
             val profile = VoiceProfileStore.saveUserVoice(
                 context = context,
                 codes = null,
-                transcript = transcript,
+                transcript = refText,
                 audio = kept,
+                sampleRate = sampleRate,
                 locale = locale,
                 guideText = guideText,
             )
             Log.i(
                 TAG,
                 "REGISTERED reference_only recorded_s=" + fmt(recordedSeconds) +
-                    " kept_s=" + fmt(keptSeconds) + " audio8=false",
+                    " kept_s=" + fmt(keptSeconds) + " rate=" + sampleRate + " audio8=false ref_text_chars=" + refText.length,
             )
             return Result(profile, 0.0, 0.0, 0.0, recordedSeconds, keptSeconds, 0, false)
         }
@@ -86,9 +93,11 @@ object VoiceProfileRegistrar {
             val outBuf = model.createOutputBuffer("codes", "encode")
             input = inBuf
             output = outBuf
+            // Audio8's encoder takes 44.1 kHz mono audio and only the first 10.03 s.
+            val audio44 = if (sampleRate == Audio8Engine.SR) kept else resampleLinear(kept, sampleRate, Audio8Engine.SR)
             val inputSamples = FloatArray(Audio8Engine.ENC_SAMPLES)
-            val n = min(kept.size, Audio8Engine.ENC_SAMPLES)
-            System.arraycopy(kept, 0, inputSamples, 0, n)
+            val n = min(audio44.size, Audio8Engine.ENC_SAMPLES)
+            System.arraycopy(audio44, 0, inputSamples, 0, n)
             inBuf.writeFloat(inputSamples)
 
             val e0 = System.nanoTime()
@@ -102,8 +111,9 @@ object VoiceProfileRegistrar {
             val profile = VoiceProfileStore.saveUserVoice(
                 context = context,
                 codes = codes,
-                transcript = transcript,
+                transcript = refText,
                 audio = kept,
+                sampleRate = sampleRate,
                 locale = locale,
                 guideText = guideText,
             )
@@ -115,8 +125,9 @@ object VoiceProfileRegistrar {
             Log.i(
                 TAG,
                 "REGISTERED frames=" + frames + " recorded_s=" + fmt(recordedSeconds) +
-                    " kept_s=" + fmt(keptSeconds) + " create_ms=" + fmt(createMs) +
-                    " encode_ms=" + fmt(encodeMs) + " close_ms=" + fmt(closeMs) + " audio8=true",
+                    " kept_s=" + fmt(keptSeconds) + " rate=" + sampleRate + " create_ms=" + fmt(createMs) +
+                    " encode_ms=" + fmt(encodeMs) + " close_ms=" + fmt(closeMs) +
+                    " audio8=true ref_text_chars=" + refText.length,
             )
             return Result(profile, createMs, encodeMs, closeMs, recordedSeconds, keptSeconds, frames, true)
         } finally {
@@ -124,6 +135,21 @@ object VoiceProfileRegistrar {
             runCatching { output?.close() }
             runCatching { model?.close() }
         }
+    }
+
+    private fun resampleLinear(input: FloatArray, fromRate: Int, toRate: Int): FloatArray {
+        if (fromRate == toRate || input.isEmpty()) return input
+        val outLen = (input.size.toLong() * toRate / fromRate).toInt().coerceAtLeast(1)
+        val out = FloatArray(outLen)
+        val step = fromRate.toDouble() / toRate
+        for (i in 0 until outLen) {
+            val pos = i * step
+            val i0 = pos.toInt()
+            val i1 = min(i0 + 1, input.size - 1)
+            val frac = (pos - i0).toFloat()
+            out[i] = input[i0] * (1f - frac) + input[i1] * frac
+        }
+        return out
     }
 
     private fun fmt(v: Double): String = String.format(Locale.US, "%.2f", v)

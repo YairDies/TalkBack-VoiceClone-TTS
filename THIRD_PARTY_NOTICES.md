@@ -27,6 +27,15 @@ The following components and assets keep their own licenses.
 - The AAR supplies `libonnxruntime.so`, `libonnxruntime4j_jni.so` and the Java
   `ai.onnxruntime` API used by `MossTtsEngine`.
 
+## WavLM-SV (evaluation only, not shipped)
+
+- `microsoft/wavlm-base-plus-sv`, MIT License, Microsoft, used only by
+  `scripts/voice-quality/evaluate_similarity.py` to compute speaker-embedding cosine
+  similarity on a development machine.
+- ONNX conversion: `Xenova/wavlm-base-plus-sv`, file `onnx/model.onnx`,
+  <https://huggingface.co/Xenova/wavlm-base-plus-sv>.
+- The model is **not** downloaded by the app, embedded in the APK, or used at runtime.
+
 ## WorkManager
 
 - `androidx.work:work-runtime-ktx:2.10.5`, Apache-2.0, Android Open Source Project /

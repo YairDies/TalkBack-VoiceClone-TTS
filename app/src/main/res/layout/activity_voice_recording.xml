@@ -31,6 +31,7 @@
             android:textSize="16sp" />
 
         <LinearLayout
+            android:id="@+id/guide_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -68,12 +69,11 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/saved_voice_info"
+            android:id="@+id/source_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:lineSpacingExtra="3dp"
-            android:text="@string/voice_saved_info"
             android:textColor="@color/brand_primary"
             android:textSize="14sp"
             android:visibility="gone" />
@@ -83,15 +83,25 @@
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
             android:max="100"
             android:progress="0" />
+
+        <TextView
+            android:id="@+id/record_timer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="monospace"
+            android:text="@string/record_timer_idle"
+            android:textColor="@color/on_background"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/record_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:lineSpacingExtra="4dp"
             android:text="@string/record_idle_status"
             android:textColor="@color/on_background_secondary"
@@ -101,11 +111,21 @@
             android:id="@+id/record_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:minHeight="52dp"
             android:text="@string/record_voice"
             android:textAllCaps="false"
             android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/upload_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/upload_audio"
+            android:textAllCaps="false"
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/cancel_button"
@@ -116,6 +136,83 @@
             android:text="@string/record_cancel"
             android:textAllCaps="false"
             android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/transcript_label"
+            android:textColor="@color/on_background"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/transcript_help"
+            android:textColor="@color/on_background_secondary"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/transcript_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="top|start"
+            android:hint="@string/transcript_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:lineSpacingExtra="3dp"
+            android:minLines="3"
+            android:padding="14dp"
+            android:textColor="@color/on_background"
+            android:textColorHint="@color/on_background_secondary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/transcript_warning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#B3261E"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <CheckBox
+            android:id="@+id/confirm_transcript"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:text="@string/transcript_confirm"
+            android:textColor="@color/on_background"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/save_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:enabled="false"
+            android:text="@string/save_voice"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/saved_voice_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/voice_saved_info"
+            android:textColor="@color/brand_primary"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <Button

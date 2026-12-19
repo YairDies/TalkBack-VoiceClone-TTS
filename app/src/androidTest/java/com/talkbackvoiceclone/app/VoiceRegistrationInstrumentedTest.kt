@@ -7,57 +7,77 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.talkbackvoiceclone.tts.TtsBackend
 import com.talkbackvoiceclone.tts.VoiceProfileRegistrar
 import com.talkbackvoiceclone.tts.VoiceProfileStore
-import com.talkbackvoiceclone.tts.audio8.Audio8Engine
-import com.talkbackvoiceclone.tts.audio8.Wav
+import com.talkbackvoiceclone.tts.audio.AudioFileDecoder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.Locale
 
 /**
- * Device-only check of the encoder and profile store. The reference WAV is pushed with
- * adb (see the "Tests" section of the README) because it is not bundled and is not a
- * user recording.
+ * Device check of reference validation and profile storage. The reference WAV is pushed
+ * with adb because it is a real voice and is not committed:
+ *
+ * adb push "audio_clonacion_stereo duplicado.wav" \
+ *   /sdcard/Android/data/com.talkbackvoiceclone.app/files/ref26.wav
  */
 @RunWith(AndroidJUnit4::class)
 class VoiceRegistrationInstrumentedTest {
-    @Test
-    fun registersReferenceVoiceAndReadsItBack() {
-        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        val wav = File(ctx.filesDir, "reference.wav")
-        assertTrue("missing " + wav.path, wav.isFile)
-        val (audio, rate) = Wav.monoFloat(wav)
-        assertEquals(Audio8Engine.SR, rate)
-        assertTrue("reference is too short", audio.size > Audio8Engine.SR)
+    private val transcript =
+        "Hola soy Aldo y bienvenidos a un nuevo episodio de Después del Paper. " +
+            "Cada vez aparecen más estudios diciendo que una inteligencia artificial puede detectar " +
+            "enfermedades con una precisión que es impresionante."
 
-        val transcript = "The quick brown fox jumps over the lazy dog near the riverbank."
+    @Test
+    fun registersLongReferenceAndRejectsShortOne() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val src = File(ctx.getExternalFilesDir(null)!!, "ref26.wav")
+        assumeTrue("push ref26.wav first", src.isFile)
+        val decoded = AudioFileDecoder.decodeFile(src, "ref26.wav")
+        assertTrue(decoded.durationSeconds in 10.0..30.0)
+
         val result = VoiceProfileRegistrar.register(
             ctx,
-            audio,
+            decoded.samples,
             transcript,
-            Locale.US,
-            transcript,
+            Locale.forLanguageTag("es-CO"),
+            "",
+            decoded.sampleRate,
         )
-        if (result.audio8Encoded) {
-            assertTrue(result.frames > 0)
-        } else {
-            assertEquals(0, result.frames)
-        }
+        Log.i(
+            "VOICE_TEST",
+            "registered audio8=" + result.audio8Encoded + " frames=" + result.frames +
+                " kept_s=" + result.keptSeconds + " encode_ms=" + result.encodeMs,
+        )
+        if (result.audio8Encoded) assertTrue(result.frames > 0) else assertEquals(0, result.frames)
         assertTrue(VoiceProfileStore.hasUserVoice(ctx))
         val profile = VoiceProfileStore.load(ctx, VoiceProfileStore.MY_VOICE_ID, TtsBackend.MOSS_TTS_NANO)
         assertNotNull(profile)
         assertEquals(transcript, profile!!.transcript)
         assertEquals(VoiceProfileStore.MY_VOICE_NAME_MOSS, profile.displayName)
-        Log.i(
-            "VOICE_TEST",
-            "registered audio8=" + result.audio8Encoded + " frames=" + result.frames +
-                " kept_s=" + result.keptSeconds +
-                " create_ms=" + result.createMs +
-                " encode_ms=" + result.encodeMs +
-                " close_ms=" + result.closeMs,
-        )
+
+        // A 5 s reference must be rejected before anything is written.
+        val short = decoded.samples.copyOf(5 * decoded.sampleRate)
+        var rejected = false
+        try {
+            VoiceProfileRegistrar.register(ctx, short, transcript, Locale.US, "", decoded.sampleRate)
+        } catch (e: IllegalArgumentException) {
+            rejected = true
+            assertTrue(e.message!!.contains("demasiado corta"))
+        }
+        assertTrue("5 s reference must be rejected", rejected)
+
+        // Blank ref_text must be rejected too.
+        var blankRejected = false
+        try {
+            VoiceProfileRegistrar.register(ctx, decoded.samples, "   ", Locale.US, "", decoded.sampleRate)
+        } catch (e: IllegalArgumentException) {
+            blankRejected = true
+            assertTrue(e.message!!.contains("ref_text"))
+        }
+        assertTrue("blank ref_text must be rejected", blankRejected)
     }
 }

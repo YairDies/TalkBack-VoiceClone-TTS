@@ -104,6 +104,16 @@
             android:textSize="16sp" />
 
         <Button
+            android:id="@+id/voice_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="@string/voice_style"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+        <Button
             android:id="@+id/record_voice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

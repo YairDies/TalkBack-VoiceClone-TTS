@@ -36,6 +36,9 @@ class MainActivity : Activity() {
         binding.manageModels.setOnClickListener {
             startActivity(Intent(this, ModelManagerActivity::class.java))
         }
+        binding.voiceStyle.setOnClickListener {
+            startActivity(Intent(this, VoiceStyleActivity::class.java))
+        }
         binding.recordVoice.setOnClickListener {
             startActivity(Intent(this, VoiceRecordingActivity::class.java))
         }
