@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Voice profiles and reference audio must never leave the device. -->
+    <exclude
+        domain="root"
+        path="." />
+</full-backup-content>

@@ -1,0 +1,43 @@
+# Gradle
+.gradle/
+**/build/
+!src/**/build/
+
+# Local configuration and secrets
+local.properties
+*.jks
+*.keystore
+*.p12
+keystore.properties
+secrets.properties
+
+# Android Studio and IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+captures/
+.navigation/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Generated output
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+baseline-prof.txt
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment and editor folders
+.env
+.venv/
+.vscode/

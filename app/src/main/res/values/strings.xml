@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TalkBack VoiceClone TTS</string>
+    <string name="app_tagline">Offline, open-source voice cloning for Android text-to-speech.</string>
+
+    <string name="engine_status_heading">Engine status</string>
+    <string name="engine_status_checking">Checking the merged manifest…</string>
+    <string name="engine_status_registered">TTS service registered. The voice-cloning backend is not connected yet.</string>
+    <string name="engine_status_missing">TTS service not found. Rebuild the app and check the merged manifest.</string>
+    <string name="engine_status_note">This first release is a project scaffold. Synthesis is intentionally disabled until ZONOS3-Mini or Audio8-TTS is integrated.</string>
+
+    <string name="open_tts_settings">Open Android text-to-speech settings</string>
+    <string name="view_project">View project on GitHub</string>
+
+    <string name="getting_started_heading">Enable the engine</string>
+    <string name="getting_started_steps">1. Open Android text-to-speech settings.\n2. Choose TalkBack VoiceClone TTS as the preferred engine.\n3. Keep the engine selected while the synthesis backend is under development.\n\nSynthesis will remain unavailable until a model backend lands.</string>
+
+    <string name="tts_settings_not_found">Android text-to-speech settings could not be opened on this device.</string>
+    <string name="browser_not_found">No browser is available to open the project page.</string>
+    <string name="disclaimer">TalkBack is a trademark of Google LLC. This independent project is not affiliated with or endorsed by Google. Only clone voices that you have permission to use.</string>
+    <string name="project_url" translatable="false">https://github.com/YairDies/TalkBack-VoiceClone-TTS</string>
+</resources>
